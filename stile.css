@@ -59,6 +59,12 @@ header h1 { flex: 1; }
 /* ---------- settimana e introduzione ---------- */
 .sotto { padding: 4px 24px 18px; color: var(--tenue); }
 .carte { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 20px 24px; max-height: 460px; }
+.carte.canzoni { max-height: none; min-height: 0; overflow: auto; grid-auto-rows: min-content; }
+.apri-midi { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 0 20px 16px; } .apri-midi p { margin: 0; color: var(--tenue); }
+.scelte-midi { display: grid; gap: 10px; margin: 0 0 18px; } .scelte-midi label { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.scelte-midi select, .scelte-midi input { font: inherit; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 2px solid var(--linea); background: var(--avorio); color: var(--fondo); } .scelte-midi input { width: 90px; }
+.scelte-midi .pezzo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.carte.canzoni .carta-l strong { overflow-wrap: anywhere; } .carte.canzoni .carta-l strong { font-size: 22px; }
 .carta-l { background: var(--avorio); color: var(--fondo); text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 0 0 18px 18px; border-top: 10px solid var(--sx); }
 .carta-l small { font-size: 16px; font-weight: 500; } .carta-l strong { font-size: 25px; line-height: 1.12; } .carta-l span:not(.stelle) { flex: 1; font-size: 17px; font-weight: 500; }
 .carta-l .stelle i { width: 36px; height: 36px; } .carta-l .stelle .on svg { stroke: var(--fondo); }
