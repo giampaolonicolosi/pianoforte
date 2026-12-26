@@ -1,7 +1,7 @@
 /* Schermate, progressi, lezione di oggi. */
 (function () {
   'use strict';
-  const { LEZIONI, SETTIMANE, RISCALDAMENTI, BRANI, CANZONI } = Dati, app = document.getElementById('app');
+  const { LEZIONI, SETTIMANE, RISCALDAMENTI, BRANI, CANZONI, GRUPPI } = Dati, app = document.getElementById('app');
   const $ = s => app.querySelector(s);
 
   /* ---------- progressi salvati nel browser ---------- */
@@ -88,12 +88,16 @@
     },
     canzoni(errore) {
       const miei = FileMidi.tutti.map(l => `<button class="carta-l" data-lez="${l.id}"><small>File tuo, ${l.file.battute} battute</small><strong>${pulito(l.t)}</strong><span></span>${vediStelle(stelle(l))}</button>`).join('');
-      app.innerHTML = testata('Canzoni famose', 'data-vai="home"') + `<p class="sotto">Fuori dal percorso e sempre aperte. Per ognuna c’è la settimana da cui hai le basi per suonarla.</p><div class="apri-midi"><button data-apri-midi>Apri un file MIDI</button><input type="file" id="midi" accept=".mid,.midi,audio/midi,audio/x-midi" hidden><p role="status" class="${errore ? 'allarme' : ''}">${errore ? pulito(errore) : 'Il file resta solo su questo dispositivo.'}</p></div><div class="carte canzoni">${miei}${CANZONI.map(l =>
+      app.innerHTML = testata('Canzoni famose', 'data-vai="home"') + `<p class="sotto">Fuori dal percorso e sempre aperte. Per ognuna c’è la settimana da cui hai le basi per suonarla.</p><div class="apri-midi"><button data-apri-midi>Apri un file MIDI</button><input type="file" id="midi" accept=".mid,.midi,audio/midi,audio/x-midi" hidden><p role="status" class="${errore ? 'allarme' : ''}">${errore ? pulito(errore) : 'Il file resta solo su questo dispositivo.'}</p></div><div class="carte canzoni">${miei}${GRUPPI.map(x => `<button class="carta-l" data-gruppo="${x.id}"><small>Dopo il percorso, a parti</small><strong>${x.t}</strong><span>${x.autore}</span>${vediStelle(stelle(x.lezioni[x.lezioni.length - 1]))}</button>`).join('')}${CANZONI.filter(l => !l.gruppo).map(l =>
         `<button class="carta-l" data-lez="${l.id}"><small>Dalla settimana ${l.livello}${l.brano.sx.length ? ', due mani' : ''}</small><strong>${l.t}</strong><span>${l.brano.autore}</span>${vediStelle(stelle(l))}</button>`).join('')}</div>`;
+    },
+    gruppo(id) {
+      const x = GRUPPI.find(y => y.id === id) || GRUPPI[0];
+      app.innerHTML = testata(x.t, 'data-vai="canzoni"') + `<p class="sotto">${x.sotto}</p><div class="carte canzoni">${x.lezioni.map(l => `<button class="carta-l" data-lez="${l.id}"><small>${l.passo}, ${l.brano.sx.length ? 'due mani' : 'mano destra'}</small><strong>${l.t}</strong><span>${l.brano.dx.length} battute</span>${vediStelle(stelle(l))}</button>`).join('')}</div>`;
     },
     intro(id) {
       const l = trova(id), br = l.brano;
-      app.innerHTML = testata(pulito(l.t), l.canzone ? 'data-vai="canzoni"' : `data-sett="${l.sett}"`, vediStelle(stelle(l))) + barraSessione() + `<div class="intro"><div class="figura-l ${l.fig}">${Figure[l.fig](l)}</div>
+      app.innerHTML = testata(pulito(l.t), l.gruppo ? `data-gruppo="${l.gruppo}"` : l.canzone ? 'data-vai="canzoni"' : `data-sett="${l.sett}"`, vediStelle(stelle(l))) + barraSessione() + `<div class="intro"><div class="figura-l ${l.fig}">${Figure[l.fig](l)}</div>
         <div class="punti"><ul>${l.punti.map(p => `<li>${p}</li>`).join('')}</ul>${l.midi ? scelteMidi(l) : ''}${br && br.autore !== 'Esercizio originale' ? `<p class="autore">${pulito(br.titolo)}. ${br.autore}.</p>` : ''}
         <div class="riga">${vuotoMidi(l) ? '<p class="allarme">Con queste scelte non c’è nessuna nota da suonare.</p>' : `<button class="grosso" data-lez-palco="${id}" data-esempio="1">Ascolta l’esempio</button><button class="primo grosso" data-lez-palco="${id}">Comincia</button>`}${l.midi ? `<button data-togli="${id}">Togli dall’app</button>` : ''}</div></div></div>`;
     },
@@ -169,7 +173,7 @@
     else if (inSessione && P.sessione.seg === 1 && puo && P.sessione.resta[1] > 150) b.push(`<button class="${r.stelle >= 2 ? 'primo' : ''} grosso" data-lez="${suc.id}">Prossima lezione</button>`);
     else if (inSessione && r.stelle) b.push(`<button class="${r.stelle >= 2 ? 'primo' : ''} grosso" data-seg="${P.sessione.seg + 1}">Passa a ${(SEG[P.sessione.seg + 1] || ['fine'])[0].toLowerCase()}</button>`);
     else if (puo) b.push(`<button class="${r.stelle >= 2 ? 'primo' : ''} grosso" data-lez="${suc.id}">Prossima lezione</button>`);
-    if (!inSessione) b.push(l.canzone ? '<button class="grosso" data-vai="canzoni">Alle canzoni</button>' : `<button class="grosso" data-sett="${l.sett}">Alla settimana</button>`);
+    if (!inSessione) b.push(l.gruppo ? `<button class="grosso" data-gruppo="${l.gruppo}">Alle parti</button>` : l.canzone ? '<button class="grosso" data-vai="canzoni">Alle canzoni</button>' : `<button class="grosso" data-sett="${l.sett}">Alla settimana</button>`);
     const tit = prova ? (r.stelle ? 'Prova finita' : 'Riproviamo') : ['Riproviamo', 'Fatto, ma si può fare meglio', 'Molto bene', 'Perfetto'][r.stelle];
     velo(`<div class="esito">${prova || !r.stelle ? '' : `<div class="gran-stelle">${vediStelle(r.stelle)}</div>`}<h2>${tit}</h2><p>${r.consiglio}</p>${prova ? '<p class="nota">Le prove non danno stelle: servono per arrivare pronti.</p>' : ''}
       <dl>${r.dati.map(([k, v]) => `<div><dd>${v}</dd><dt>${k}</dt></div>`).join('')}</dl>${nuova ? `<p class="sblocco">Si è aperta: ${suc.t}</p>` : !prova && r.stelle === 1 && !puo && suc ? '<p class="nota">Servono 2 stelle per aprire la prossima lezione.</p>' : ''}<div class="riga">${b.join('')}</div></div>`);
@@ -214,6 +218,7 @@
     if ('apriMidi' in d) return document.getElementById('midi').click();
     if (d.togli) return velo(`<h2>Togliere questo file?</h2><p>Sparisce dall’app con le sue stelle. Il file originale non viene toccato.</p><div class="riga"><button class="grosso primo" data-chiudi>No, tienilo</button><button class="grosso" data-toglisi="${d.togli}">Sì, togli</button></div>`);
     if (d.toglisi) { FileMidi.togli(d.toglisi); delete P.stelle[d.toglisi]; delete P.bpm[d.toglisi]; salva(); return vai('canzoni', undefined, { sostituisci: true }); }
+    if (d.gruppo) return vai('gruppo', d.gruppo);
     if (d.vai) return vai(d.vai);
     if (d.sett) { inSessione = false; return vai('settimana', +d.sett); }
     if (d.indietro) return vai('intro', d.indietro);

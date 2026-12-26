@@ -1,5 +1,5 @@
 /* Rete se c'è (così gli aggiornamenti arrivano), altrimenti copia salvata: l'app funziona anche senza internet. */
-const CASSETTO = 'pianoforte-4';
+const CASSETTO = 'pianoforte-5';
 const FILE = ['./', 'index.html', 'stile.css', 'manifest.webmanifest', 'icone/icona-192.png', 'icone/icona-512.png',
   ...['brani', 'midi', 'suono', 'altezza', 'ingresso', 'disegni', 'esercizi', 'app'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CASSETTO).then(c => c.addAll(FILE))); });

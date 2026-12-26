@@ -19,11 +19,11 @@
     return testo.trim().split(/\s+/).map(tok => {
       let x = /^R([\d.]+)$/.exec(tok);
       if (x) return { pausa: true, d: +x[1], note: [], dita: [] };
-      x = /^(>?)([A-G#\d+]+)\(([\d,]+)\)([\d.]+)$/.exec(tok);
+      x = /^(>?)([A-G#\d+]+)\(([\d,]+)\)([\d.]+|1\/3)$/.exec(tok);
       if (!x) throw new Error('Simbolo non valido: ' + tok);
       const note = x[2].split('+').map(midi), dita = x[3].split(',').map(Number);
       if (note.length !== dita.length) throw new Error('Note e dita non corrispondono: ' + tok);
-      return { note, dita, d: +x[4], sposta: !!x[1] };
+      return { note, dita, d: x[4] === '1/3' ? 1 / 3 : +x[4], sposta: !!x[1] };
     });
   }
   /* Eventi di un brano: una riga per ogni nota, con l'inizio t in tempi. */
@@ -34,7 +34,7 @@
       (br[mano] || []).forEach((b, bi) => {
         let t = bi * br.battuta;
         for (const k of leggiBattuta(b)) {
-          k.note.forEach((m, i) => out.push({ m, dito: k.dita[i], mano, t, d: k.d, batt: bi }));
+          k.note.forEach((m, i) => out.push({ m, dito: k.dita[i], mano, t: Math.round(t * 1e6) / 1e6, d: k.d, batt: bi }));
           t += k.d;
         }
       });
@@ -211,6 +211,71 @@
   const N_SA = ['F', 'C#', 'G#', 'D#'].map(ottave);
   B.notte = brano({ titolo: 'Autostrada di notte', autore: 'Brano originale in stile synth anni ’80', bpm: 84, timbri: { dx: 'synth', sx: 'basso' }, batteria: true,
     dx: [...N_A, ...N_B, ...N_A, 'F4(1)4'], sx: [...N_SA, ...['C#', 'D#', 'F', 'C'].map(ottave), ...N_SA, '>F2(5)4'] });
+
+  /* Per Elisa, WoO 59, completa. Note dallo spartito Mutopia-2015/08/18-931 (edizione Breitkopf & Härtel 1888, CC0). Dita aggiunte per l'app.
+     Un tempo = una croma. Le durate 1/3 sono le terzine. */
+  const E_T = [                                                                                         // battute 2-8, [destra, sinistra]
+    ['>E5(5).5 D#5(4).5 E5(5).5 B4(2).5 D5(4).5 C5(3).5', 'R3'],
+    ['A4(1)1 R.5 >C4(1).5 E4(2).5 A4(3).5', '>A2(5).5 E3(2).5 A3(1).5 R1.5'],
+    ['B4(4)1 R.5 >E4(1).5 G#4(3).5 B4(4).5', '>E2(5).5 E3(1).5 G#3(2).5 R1.5'],
+    ['C5(5)1 R.5 >E4(1).5 E5(5).5 D#5(4).5', '>A2(5).5 E3(2).5 A3(1).5 R1.5'],
+    ['E5(5).5 D#5(4).5 E5(5).5 B4(2).5 D5(4).5 C5(3).5', 'R3'],
+    ['A4(1)1 R.5 >C4(1).5 E4(2).5 A4(3).5', '>A2(5).5 E3(2).5 A3(1).5 R1.5'],
+    ['B4(4)1 R.5 >E4(1).5 C5(5).5 B4(4).5', '>E2(5).5 E3(1).5 G#3(2).5 R1.5']];
+  const E_LA = '>A2(5).5 E3(2).5 A3(1).5 R1.5';
+  const E_VIA = [['R2 >E5(5).5 D#5(4).5', 'R3']], E_CAPO = [['A4(3)2 >E5(5).5 D#5(4).5', E_LA]], E_FINE = [['A4(3)1 R2', E_LA]];
+  const E_PONTE = [['A4(3)1 R.5 >B4(1).5 C5(2).5 D5(3).5', E_LA]];
+  const E_M = v => [                                                                                    // battute 10-15
+    ['E5(4)1.5 >G4(1).5 F5(5).5 E5(4).5', '>C3(5).5 G3(2).5 C4(1).5 R1.5'],
+    ['D5(3)1.5 >F4(1).5 E5(5).5 D5(4).5', '>G2(5).5 G3(1).5 B3(2).5 R1.5'],
+    ['C5(3)1.5 >E4(1).5 D5(5).5 C5(4).5', E_LA],
+    ['B4(3)1 R.5 >E4(1).5 E5(5).5 R.5', '>E2(5).5 E3(1).5 >E4(5).5 R1 E4(5).5'],
+    ['R.5 >E5(1).5 E6(5).5 R1 >D#5(4).5', 'E5(1).5 R1 >D#5(2).5 E5(1).5 R.5'],
+    [v, 'R.5 D#5(2).5 E5(1).5 R1.5']];
+  const E_M1 = E_M('E5(5)1 R.5 D#5(4).5 E5(5).5 D#5(4).5'), E_M2 = E_M('E5(5).5 R1 D#5(4).5 E5(5).5 D#5(4).5');
+  const E_FAS = '>F3(5).5 A3(3).5 C4(1).5 A3(3).5 C4(1).5 A3(3).5', E_SOL = 'C5(1).25 G5(5).25 G4(1).25 G5(5).25 A4(1).25 G5(5).25 B4(1).25 G5(5).25 C5(1).25 G5(5).25 D5(2).25 G5(5).25';
+  const E_GIU = '>E5(1).25 G5(2).25 C6(5).25 B5(4).25 A5(3).25 G5(2).25 F5(1).25 >E5(3).25 D5(2).25 G5(5).25 F5(4).25 D5(2).25';
+  const E_ACC = 'R.5 F4+G4(2,1).5 E4+G4(3,1).5 D4+F4+G4(4,2,1).5', E_BAS = '>C4+E4+G4(5,3,1)1 >F3+A3(4,2)1 G3+B3(3,1)1';
+  const E_B = [                                                                                         // battute 23-38
+    ['A4(3)1 R.5 >E4+C5(1,5).5 F4+C5(2,5).5 E4+G4+C5(1,2,5).5', '>A2(5).5 E3(2).5 A3(1).5 >A#3+C4(2,1).5 A3+C4(3,1).5 G3+A#3+C4(4,2,1).5'],
+    ['F4(1).125 A4(2).125 C5(3)1.75 >F5(4).75 E5(3).25', E_FAS],
+    ['E5(3)1 D5(2)1 A#5(5).75 A5(4).25', 'F3(5).5 A#3(2).5 D4(1).5 A#3(2).5 D4(1).5 A#3(2).5'],
+    ['A5(4).5 G5(3).5 F5(2).5 E5(1).5 >D5(5).5 C5(4).5', 'F3(5).5 E4(1).5 F3+G3+A#3(5,4,2).5 E4(1).5 F3+G3+A#3(5,4,2).5 E4(1).5'],
+    ['A#4(3)1 A4(2)1 A#4(3).125 A4(2).125 G4(1).25 A4(2).25 A#4(3).25', E_FAS],
+    ['C5(4)2 >D5(2).5 D#5(3).5', E_FAS],
+    ['E5(4)1.5 E5(4).5 F5(5).5 A4(1).5', '>E3(5).5 A3(2).5 C4(1).5 A3(2).5 >D3+D4(5,1).5 F3(3).5'],
+    ['C5(3)2 D5(4).75 B4(2).25', '>G3(5).5 E4(1).5 G3(5).5 E4(1).5 G3(5).5 F4(1).5'],
+    [E_SOL, '>C4+E4(5,3)1 ' + E_ACC], [E_GIU, E_BAS], [E_SOL, '>C4(5)1 ' + E_ACC], [E_GIU, E_BAS],
+    ['>E5(4).25 F5(5).25 E5(4).25 D#5(3).25 E5(4).25 B4(1).25 E5(4).25 D#5(3).25 E5(4).25 B4(1).25 E5(4).25 D#5(3).25', 'G#3+B3(3,1)1 R2'],
+    ['>E5(5)1.5 B4(1).5 E5(5).5 D#5(4).5', 'R3'], ['E5(5)1.5 B4(1).5 E5(5).5 D#5(4).5', 'R3'],
+    ['E5(5).5 D#5(4).5 E5(5).5 D#5(4).5 E5(5).5 D#5(4).5', 'R3']];
+  const sei = x => Array(6).fill(x + '.5').join(' '), E_LAB = sei('A2(1)'), E_SIB = sei('A#2(2)');
+  const E_C = [                                                                                         // battute 60-77
+    ['A4(3)1 R2', E_LAB], ['>E4+G4+A#4+C#5(1,2,3,5)3', E_LAB], ['>F4+A4+D5(1,2,5)2 >C#5+E5(2,4).5 D5+F5(3,5).5', E_LAB],
+    ['>G#4+D5+F5(1,3,5)2 G#4+D5+F5(1,3,5)1', E_LAB], ['>A4+C5+E5(1,3,5)3', E_LAB],
+    ['>F4+D5(2,5)2 E4+C5(1,4).5 >D4+B4(1,5).5', sei('D2+A2(5,1)')], ['>C4+F#4+A4(1,3,5)2 C4+A4(1,5)1', sei('D#2+A2(5,1)')],
+    ['C4+A4(1,4)1 E4+C5(2,5)1 >D4+B4(1,5)1', 'E2+A2(5,1).5 E2+A2(5,1).5 E2+A2(5,1).5 E2+A2(5,1).5 E2+G#2(5,2).5 E2+G#2(5,2).5'],
+    ['>C4+A4(1,4)3', '>A1+A2(5,1).5 A2(1).5 A2(1).5 A2(1).5 A2(1).5 A2(1).5'],
+    ['>E4+G4+A#4+C#5(1,2,3,5)3', E_LAB], ['>F4+A4+D5(1,2,5)2 >C#5+E5(2,4).5 D5+F5(3,5).5', E_LAB],
+    ['D5+F5(3,5)2 D5+F5(3,5)1', E_LAB], ['D5+F5(3,5)3', E_SIB], ['>G4+D#5(1,5)2 F4+D5(1,4).5 D#4+C5(1,5).5', E_SIB],
+    ['>D4+F4+A#4(1,2,5)2 D4+F4+A4(1,2,4)1', E_SIB], ['D4+F4+G#4(1,2,4)2 D4+F4+G#4(1,2,4)1', sei('B2(1)')],
+    ['>C4+E4+A4(1,2,5)2 R1', '>C3(1)2 R1'], ['>E4+B4(1,5)1 R2', '>E3+G#3(3,1)1 R2']];
+  const terz = t => t.split(' ').map(x => x + '1/3').join(' '), E_LAM = '>A3+C4+E4(5,3,1)1', E_LAM2 = 'A3+C4+E4(5,3,1)1';
+  const E_V = [                                                                                         // battute 78-82
+    [terz('>A3(1) C4(2) E4(3) >A4(1) C5(2) E5(5) D5(4) C5(3) B4(2)'), `>A1(5)1 R1 ${E_LAM}`],
+    [terz('A4(1) C5(2) E5(3) >A5(1) C6(2) E6(5) D6(4) C6(3) B5(2)'), `${E_LAM2} R1 ${E_LAM2}`],
+    [terz('A5(1) C6(2) E6(3) >A6(1) C7(2) E7(4) D7(3) C7(2) B6(1)'), `${E_LAM2} R1 ${E_LAM2}`],
+    [terz('>A#6(3) A6(1) >G#6(3) G6(1) >F#6(3) F6(2) E6(1) >D#6(3) D6(1)'), `${E_LAM2} R2`],
+    [terz('>C#6(3) C6(2) B5(1) >A#5(3) A5(1) >G#5(3) G5(1) >F#5(3) F5(2)'), 'R3']];
+  const E_ULT = [['A4(3)1 R2', '>A1+A2(5,1)1 R2']];
+  const elisa = (titolo, bpm, pezzi) => brano({ titolo, autore: 'Ludwig van Beethoven, 1810 (WoO 59)', battuta: 3, bpm, dx: pezzi.map(x => x[0]), sx: pezzi.map(x => x[1]) });
+  const E_RIT = [...E_PONTE, ...E_M1, ...E_T], E_RIT2 = [...E_PONTE, ...E_M2, ...E_T];
+  B.elisaTema = elisa('Per Elisa: il tema', 90, [...E_VIA, ...E_T, ...E_FINE]);
+  B.elisaMezzo = elisa('Per Elisa: la risposta', 90, [...E_RIT, ...E_FINE]);
+  B.elisaFa = elisa('Per Elisa: l’episodio in Fa', 70, E_B);
+  B.elisaLa = elisa('Per Elisa: il basso ribattuto', 90, E_C);
+  B.elisaVolo = elisa('Per Elisa: la salita e la discesa', 60, E_V);
+  B.elisaIntera = elisa('Per Elisa, intera', 100, [...E_VIA, ...E_T, ...E_CAPO, ...E_T, ...E_RIT, ...E_RIT, ...E_B, ...E_T, ...E_RIT2, ...E_C, ...E_V, ...E_T, ...E_RIT2, ...E_ULT]);
 
   /* ---------- riscaldamenti ---------- */
   const R = [
@@ -442,7 +507,7 @@
       'Tre tempi, lento. Il ritmo “lunga-corta-media” di “Astro del ciel” torna sempre uguale.',
       'La mano cambia posizione più volte: le frecce sullo schermo ti dicono dove.',
       'A sinistra bastano tre note: Do, Fa e Sol.'] },
-    { brano: 'elisa', livello: 11, fig: 'dx', timbro: 'Sul piano: pulsante PIANO.', punti: [
+    { brano: 'elisa', gruppo: 'elisa', passo: 'Per cominciare', livello: 11, fig: 'dx', timbro: 'Sul piano: pulsante PIANO.', punti: [
       'Il Mi e il Re♯ si alternano con il 5 e il 4: il Re♯ è il tasto nero tra Re e Mi.',
       'Dopo il La la mano scende veloce al Do centrale: preparala mentre tieni il La.',
       'Va in crome e semicrome: impara prima con “Prova senza tempo”.'] },
@@ -461,12 +526,38 @@
     { brano: 'notte', livello: 11, fig: 'mani', timbro: 'Sul piano: GM TIMBRE 82, synth graffiante, o 81 più morbido. Con SPLIT, a sinistra prova il 39, basso synth.', punti: [
       'La destra non si sposta mai: Fa 1, Sol 2, Sol♯ 3, La♯ 4, Do 5. In uno spartito in Fa minore Sol♯ si chiama La♭ e La♯ si chiama Si♭.',
       'Il ritmo è sincopato: dividi ogni tempo in quattro parti e conta. Parti da 50 al minuto.',
-      'La sinistra salta di ottava: mignolo in basso, pollice in alto. Prima Destra, poi Sinistra, poi Insieme.'] }
+      'La sinistra salta di ottava: mignolo in basso, pollice in alto. Prima Destra, poi Sinistra, poi Insieme.'] },
+    { brano: 'elisaTema', gruppo: 'elisa', passo: 'Parte 1', livello: 12, fig: 'mani', punti: [
+      'La sinistra entra solo quando la destra si ferma: le mani si passano la frase, non si accavallano.',
+      'La sinistra apre la mano su un’ottava: La 5, Mi 2, La 1. Poi Mi 5, Mi 1, Sol♯ 2.',
+      'Questo tema torna tante volte: imparato questo, hai già un bel pezzo del brano.'] },
+    { brano: 'elisaMezzo', gruppo: 'elisa', passo: 'Parte 2', livello: 12, fig: 'mani', punti: [
+      'La melodia scende a gradini: Mi, Re, Do. Ogni volta il pollice va a prendere una nota più in basso.',
+      'Poi i Mi salgono di ottava in ottava passando da una mano all’altra: guarda i colori.',
+      'Alla fine torna il tema della parte 1.'] },
+    { brano: 'elisaFa', gruppo: 'elisa', passo: 'Parte 3', livello: 12, fig: 'mani', punti: [
+      'È la parte più veloce: impara a 40 e a mani separate.',
+      'Nelle note rapide il mignolo resta sul Sol acuto e il pollice si muove sotto.',
+      'Il La♯ nello spartito si chiama Si♭: è lo stesso tasto. Le due notine all’inizio della frase sono abbellimenti, sfiorale.'] },
+    { brano: 'elisaLa', gruppo: 'elisa', passo: 'Parte 4', livello: 12, fig: 'mani', punti: [
+      'La sinistra ribatte sempre la stessa nota: polso morbido e tasti sfiorati, senza irrigidirti.',
+      'La destra suona accordi lenti. Prepara la mano sopra i tasti prima di scendere.',
+      'Se la sinistra si stanca, fermati e scuoti la mano.'] },
+    { brano: 'elisaVolo', gruppo: 'elisa', passo: 'Parte 5', livello: 12, fig: 'mani', punti: [
+      'La destra sale per tre ottave con lo stesso disegno: 1 2 3, poi il pollice passa sotto.',
+      'La discesa usa tutti i tasti, bianchi e neri: 3 sui neri, 1 quasi sempre sui bianchi.',
+      'Tre note per ogni tempo. Lentissimo, all’inizio.'] },
+    { brano: 'elisaIntera', gruppo: 'elisa', passo: 'Tutto il brano', livello: 12, fig: 'mani', punti: [
+      'Tutte le note del brano, a due mani e con i ritornelli.',
+      'Il tema è lo stesso ogni volta: le parti nuove sono solo la 3, la 4 e la 5.',
+      'Il tempo consigliato, 100 crome al minuto, è comodo. Dal vivo si suona più veloce.'] }
   ].map((c, i) => {
     const br = B[c.brano];
-    return Object.assign(c, { id: 'c' + (i + 1), canzone: true, t: br.titolo, tipo: 'ritmo', nomeBrano: c.brano, brano: br, punti: [...c.punti, c.timbro] });
+    return Object.assign(c, { id: 'c' + (i + 1), canzone: true, t: br.titolo, tipo: 'ritmo', nomeBrano: c.brano, brano: br, punti: [...c.punti, c.timbro || 'Sul piano: pulsante PIANO.'] });
   });
 
-  const API = { NOMI, nome, nero, midi, leggiBattuta, eventi, durata, BRANI: B, RISCALDAMENTI: R, SETTIMANE: S, LEZIONI, CANZONI };
+  const GRUPPI = [{ id: 'elisa', t: 'Per Elisa, intera', autore: 'Ludwig van Beethoven, 1810', sotto: 'Prima le parti, poi tutto il brano. Sono sempre aperte.', lezioni: CANZONI.filter(c => c.gruppo === 'elisa') }];
+
+  const API = { NOMI, nome, nero, midi, leggiBattuta, eventi, durata, BRANI: B, RISCALDAMENTI: R, SETTIMANE: S, LEZIONI, CANZONI, GRUPPI };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.Dati = API;
 })(typeof window !== 'undefined' ? window : globalThis);
