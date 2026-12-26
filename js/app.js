@@ -1,7 +1,7 @@
 /* Schermate, progressi, lezione di oggi. */
 (function () {
   'use strict';
-  const { LEZIONI, SETTIMANE, RISCALDAMENTI, BRANI } = Dati, app = document.getElementById('app');
+  const { LEZIONI, SETTIMANE, RISCALDAMENTI, BRANI, CANZONI } = Dati, app = document.getElementById('app');
   const $ = s => app.querySelector(s);
 
   /* ---------- progressi salvati nel browser ---------- */
@@ -14,9 +14,10 @@
   function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(P)); salvabile = true; } catch (e) { salvabile = false; } }
   const data = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const stelle = l => (P.stelle[l.id] || {}).s || 0;
-  const aperta = l => l.idx === 0 || stelle(LEZIONI[l.idx - 1]) >= 2 || stelle(l) > 0;
+  const aperta = l => !!l.canzone || l.idx === 0 || stelle(LEZIONI[l.idx - 1]) >= 2 || stelle(l) > 0;
   const corrente = () => LEZIONI.find(l => stelle(l) < 2) || null;
-  const trova = id => LEZIONI.find(l => l.id === id);
+  const trova = id => LEZIONI.find(l => l.id === id) || CANZONI.find(l => l.id === id) || FileMidi.tutti.find(l => l.id === id);
+  const pulito = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   function difila() { let n = 0; const d = new Date(); if (!P.giorni.includes(data(d))) d.setDate(d.getDate() - 1); while (P.giorni.includes(data(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
 
   /* ---------- pezzi comuni ---------- */
@@ -28,8 +29,9 @@
 
   let es = null, vista = {}, inSessione = false, blocco = null;
   function pulisci() { if (es) { es.ferma(); es = null; } if (Suono.ctx) Suono.zitto(); Ingresso.ascolta = null; Ingresso.attese = () => []; }
+  const vuotoMidi = l => l.midi && !l.brano.lista.length;
   function vai(nome, arg, op) {
-    op = op || {}; vista = { nome, arg }; try { if (op.storia !== false) history[op.sostituisci ? 'replaceState' : 'pushState']({ nome, arg, inSessione }, ''); } catch (e) {}
+    op = op || {}; if ((nome === 'intro' && !trova(arg)) || (nome === 'palco' && !(arg && (arg.risc || (trova(arg.id) && !vuotoMidi(trova(arg.id))))))) { nome = 'canzoni'; arg = undefined; } vista = { nome, arg }; try { if (op.storia !== false) history[op.sostituisci ? 'replaceState' : 'pushState']({ nome, arg, inSessione }, ''); } catch (e) {}
     pulisci(); chiudiVelo(); app.className = 'v-' + nome; VISTE[nome](arg); app.scrollTop = 0;
   }
   addEventListener('popstate', e => { const s = e.state || { nome: 'home' }; inSessione = !!s.inSessione && !!P.sessione && s.nome !== 'home'; vai(s.nome, s.arg, { storia: false }); });
@@ -70,7 +72,7 @@
         const x = SETTIMANE[w - 1], a = aperta(x.lezioni[0]), k = x.lezioni.reduce((q, y) => q + stelle(y), 0), ora = l.sett === w;
         return `<button class="sett ${nero ? 'n' : 'b'} ${a ? '' : 'chiusa'} ${ora ? 'ora' : ''} ${x.lezioni.every(y => stelle(y) >= 2) ? 'finita' : ''}" data-sett="${w}" ${nero ? `style="left:${pos}%"` : ''}><b>${w}</b><span>${x.t}</span>${a ? `<em>${STELLA}${k}/12</em>` : LUCCH}</button>`;
       };
-      app.innerHTML = `<header><h1>Pianoforte da zero</h1><p class="conto">${g > 1 ? g + ' giorni di fila. ' : ''}${n} lezioni su ${LEZIONI.length}, ${tot} stelle</p><button data-vai="libera">Suonata libera</button><button data-vai="impostazioni">Impostazioni</button>${statoPiano()}</header>
+      app.innerHTML = `<header><h1>Pianoforte da zero</h1><p class="conto">${g > 1 ? g + ' giorni di fila. ' : ''}${n} lezioni su ${LEZIONI.length}, ${tot} stelle</p><button data-vai="canzoni">Canzoni</button><button data-vai="libera">Suonata libera</button><button data-vai="impostazioni">Impostazioni</button>${statoPiano()}</header>
         <section class="oggi"><div class="che"><h2>La lezione di oggi</h2><p>${et}</p></div>
         <div class="quattro">${SEG.map(([t, q], i) => `<div style="flex:${q + 150}" class="${s.iniziata && (i < s.seg || s.finita) ? 'fatto' : ''}"><b>${q / 60} min</b><span>${i === 1 ? l.t : i === 2 && n ? ripasso().t : t === 'Suonata libera' ? 'Libera' : t}</span></div>`).join('')}</div>
         <button class="primo grosso" data-oggi>${s.finita ? 'Ricomincia' : s.iniziata ? 'Riprendi' : 'Inizia'}</button></section>
@@ -84,17 +86,22 @@
         return `<button class="carta-l ${a ? '' : 'chiusa'} ${corrente() === l ? 'ora' : ''}" data-lez="${l.id}" ${a ? '' : 'aria-disabled="true"'}><small>${t}</small><strong>${l.t}</strong>${l.brano && l.brano.titolo !== l.t ? `<span>${l.brano.titolo}</span>` : '<span></span>'}${a ? vediStelle(stelle(l)) : LUCCH}</button>`;
       }).join('')}</div>`;
     },
+    canzoni(errore) {
+      const miei = FileMidi.tutti.map(l => `<button class="carta-l" data-lez="${l.id}"><small>File tuo, ${l.file.battute} battute</small><strong>${pulito(l.t)}</strong><span></span>${vediStelle(stelle(l))}</button>`).join('');
+      app.innerHTML = testata('Canzoni famose', 'data-vai="home"') + `<p class="sotto">Fuori dal percorso e sempre aperte. Per ognuna c’è la settimana da cui hai le basi per suonarla.</p><div class="apri-midi"><button data-apri-midi>Apri un file MIDI</button><input type="file" id="midi" accept=".mid,.midi,audio/midi,audio/x-midi" hidden><p role="status" class="${errore ? 'allarme' : ''}">${errore ? pulito(errore) : 'Il file resta solo su questo dispositivo.'}</p></div><div class="carte canzoni">${miei}${CANZONI.map(l =>
+        `<button class="carta-l" data-lez="${l.id}"><small>Dalla settimana ${l.livello}${l.brano.sx.length ? ', due mani' : ''}</small><strong>${l.t}</strong><span>${l.brano.autore}</span>${vediStelle(stelle(l))}</button>`).join('')}</div>`;
+    },
     intro(id) {
       const l = trova(id), br = l.brano;
-      app.innerHTML = testata(l.t, `data-sett="${l.sett}"`, vediStelle(stelle(l))) + barraSessione() + `<div class="intro"><div class="figura-l ${l.fig}">${Figure[l.fig](l)}</div>
-        <div class="punti"><ul>${l.punti.map(p => `<li>${p}</li>`).join('')}</ul>${br && br.autore !== 'Esercizio originale' ? `<p class="autore">${br.titolo}. ${br.autore}.</p>` : ''}
-        <div class="riga"><button class="grosso" data-lez-palco="${id}" data-esempio="1">Ascolta l’esempio</button><button class="primo grosso" data-lez-palco="${id}">Comincia</button></div></div></div>`;
+      app.innerHTML = testata(pulito(l.t), l.canzone ? 'data-vai="canzoni"' : `data-sett="${l.sett}"`, vediStelle(stelle(l))) + barraSessione() + `<div class="intro"><div class="figura-l ${l.fig}">${Figure[l.fig](l)}</div>
+        <div class="punti"><ul>${l.punti.map(p => `<li>${p}</li>`).join('')}</ul>${l.midi ? scelteMidi(l) : ''}${br && br.autore !== 'Esercizio originale' ? `<p class="autore">${pulito(br.titolo)}. ${br.autore}.</p>` : ''}
+        <div class="riga">${vuotoMidi(l) ? '<p class="allarme">Con queste scelte non c’è nessuna nota da suonare.</p>' : `<button class="grosso" data-lez-palco="${id}" data-esempio="1">Ascolta l’esempio</button><button class="primo grosso" data-lez-palco="${id}">Comincia</button>`}${l.midi ? `<button data-togli="${id}">Togli dall’app</button>` : ''}</div></div></div>`;
     },
     palco(a) {
       const risc = a.risc, l = risc ? null : trova(a.id), c = corrente() || LEZIONI[LEZIONI.length - 1];
       const R = risc ? RISCALDAMENTI.find(r => c.sett <= r.fino) : null, br = risc ? R.brano : l.brano;
       const giusto = br ? (l && l.bpm) || br.bpm : 60, st = { l, br, giusto, bpm: l ? P.bpm[l.id] || giusto : 60, tipo: risc ? 'note' : l.tipo, mano: l && l.suona ? l.suona : 'insieme' }; vista.st = st;
-      app.innerHTML = testata(risc ? R.titolo : l.t, risc ? 'data-vai="home"' : `data-indietro="${l.id}"`, barraSessione()) + '<div class="strumenti"></div><main class="scena"></main><div class="zona-tasti"><div class="tastiera"></div></div>';
+      app.innerHTML = testata(risc ? R.titolo : pulito(l.t), risc ? 'data-vai="home"' : `data-indietro="${l.id}"`, barraSessione()) + '<div class="strumenti"></div><main class="scena"></main><div class="zona-tasti"><div class="tastiera"></div></div>';
       const g = l && l.gioco; let lo, hi;
       if (g) { const v = [...(g.sol || []), ...(g.fa || [])]; lo = Math.min(...v); hi = Math.max(...v); } else { const m = Dati.eventi(br).map(e => e.m); lo = Math.min(...m); hi = Math.max(...m); }
       tastiera(lo, hi, P.imp.nomi && !g && !(l && l.nascosto)); monta(risc ? R.testo : ''); if (a.esempio) { es.ascolta(); strumenti(); } sveglio();
@@ -110,6 +117,12 @@
     }
   };
 
+  /* file MIDI: quale traccia per quale mano, e quali battute studiare */
+  function scelteMidi(l) {
+    const v = [['dx', 'Mano destra'], ['sx', 'Mano sinistra'], ['dividi', 'Divisa al Do centrale'], ['no', 'Non suonarla']], n = l.file.battute;
+    return `<div class="scelte-midi">${l.file.tracce.map((x, i) => `<label><span>${pulito(x.nome || 'Traccia')} ${i + 1}, ${x.note.length} note</span><select data-traccia="${i}">${v.map(([k, t]) => `<option value="${k}" ${l.scelte.mani[i] === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}
+      <div class="pezzo"><label>Dalla battuta <input type="number" data-pezzo="da" min="1" max="${n}" value="${l.brano.da}"></label><label>alla <input type="number" data-pezzo="a" min="1" max="${n}" value="${l.brano.a}"></label><span>di ${n}</span></div>${l.pezzo ? '<p class="nota">Le stelle arrivano suonando il brano intero.</p>' : ''}</div>`;
+  }
   function tastiera(lo, hi, nomi) {
     let da = lo - lo % 12, a = hi + (12 - hi % 12) % 12; if (a - da < 24) { if (da >= 60) da -= 12; else a = da + 24; } if (a - da < 24) a = da + 24;
     const el = $('.tastiera'); Tastiera.crea(el, da, a, nomi); Tastiera.tocchi(el, Ingresso.tocco);
@@ -120,7 +133,7 @@
   }
   /* monta l'esercizio giusto dentro la scena */
   function monta(avviso) {
-    if (es) es.ferma(); const s = vista.st, l = s.l, parziale = !!s.br && s.br.dx.length > 0 && s.br.sx.length > 0 && !(l && l.suona) && s.mano !== 'insieme';
+    if (es) es.ferma(); const s = vista.st, l = s.l, parziale = !!s.br && s.br.dx.length > 0 && s.br.sx.length > 0 && !(l && l.suona) && s.mano !== 'insieme' || !!(l && l.pezzo);
     const comune = { scena: $('.scena'), l, brano: s.br, mano: s.mano, stato: strumenti, cuffie: P.imp.cuffie, fine: r => risultato(r, parziale) };
     if (s.tipo === 'note' || s.prova) es = new Esercizi.Attesa(Object.assign(comune, { ripeti: !l, avviso, spartito: l && (l.spartito || (s.prova && l.sett >= 7)), nascosto: l && l.nascosto }));
     else if (s.tipo === 'lettura') es = new Esercizi.Lettura(comune);
@@ -139,7 +152,7 @@
       L.push(`<button data-azione="esempio">${es.esempio ? 'Ferma l’esempio' : 'Ascolta l’esempio'}</button>`);
       if (s.tipo === 'ritmo') L.push(`<button data-azione="prova" aria-pressed="${!!s.prova}">${s.prova ? 'Torna a tempo' : 'Prova senza tempo'}</button>`);
       if (l && l.duetto) L.push(scelta([['dx', 'Melodia'], ['sx', 'Basso'], ['insieme', 'In due']]));
-      else if (l && s.br && s.br.dx.length && s.br.sx.length && !l.suona && s.tipo !== 'pedale' && !l.nascosto && l.sett >= 5) L.push(scelta([['sx', 'Sinistra'], ['insieme', 'Insieme'], ['dx', 'Destra']]));
+      else if (l && s.br && s.br.dx.length && s.br.sx.length && !l.suona && s.tipo !== 'pedale' && !l.nascosto && (l.sett >= 5 || l.canzone)) L.push(scelta([['sx', 'Sinistra'], ['insieme', 'Insieme'], ['dx', 'Destra']]));
       if (s.tipo === 'ritmo' && !s.prova) { L.push(tempo(), `<button data-azione="metronomo" aria-pressed="${P.imp.metronomo}">Metronomo</button>`); if (es.inCorso) L.push('<button data-azione="ferma">Ferma</button>'); }
       if (s.tipo === 'pedale' && Ingresso.fonte !== 'midi') L.push('<button class="pedale-t">Pedale</button>');
     }
@@ -152,11 +165,11 @@
     if (!prova && r.stelle) { const p = P.stelle[l.id] || { s: 0, volte: 0 }; nuova = p.s < 2 && r.stelle >= 2 && !!LEZIONI[l.idx + 1]; P.stelle[l.id] = { s: Math.max(p.s, r.stelle), quando: Date.now(), volte: p.volte + 1 }; salva(); if (r.stelle >= 2) Suono.ok(); }
     const suc = LEZIONI[l.idx + 1], puo = suc && aperta(suc), b = [];
     b.push(`<button class="${r.stelle >= 2 && !prova ? '' : 'primo'} grosso" data-azione="rifai">${prova ? 'Ancora' : 'Riprova'}</button>`);
-    if (s.prova) b.push('<button class="grosso" data-azione="prova">Suona a tempo</button>'); else if (parziale) b.push('<button class="grosso" data-mano="insieme">Tutte e due le mani</button>');
+    if (s.prova) b.push('<button class="grosso" data-azione="prova">Suona a tempo</button>'); else if (parziale && s.mano !== 'insieme') b.push('<button class="grosso" data-mano="insieme">Tutte e due le mani</button>');
     else if (inSessione && P.sessione.seg === 1 && puo && P.sessione.resta[1] > 150) b.push(`<button class="${r.stelle >= 2 ? 'primo' : ''} grosso" data-lez="${suc.id}">Prossima lezione</button>`);
     else if (inSessione && r.stelle) b.push(`<button class="${r.stelle >= 2 ? 'primo' : ''} grosso" data-seg="${P.sessione.seg + 1}">Passa a ${(SEG[P.sessione.seg + 1] || ['fine'])[0].toLowerCase()}</button>`);
     else if (puo) b.push(`<button class="${r.stelle >= 2 ? 'primo' : ''} grosso" data-lez="${suc.id}">Prossima lezione</button>`);
-    if (!inSessione) b.push(`<button class="grosso" data-sett="${l.sett}">Alla settimana</button>`);
+    if (!inSessione) b.push(l.canzone ? '<button class="grosso" data-vai="canzoni">Alle canzoni</button>' : `<button class="grosso" data-sett="${l.sett}">Alla settimana</button>`);
     const tit = prova ? (r.stelle ? 'Prova finita' : 'Riproviamo') : ['Riproviamo', 'Fatto, ma si può fare meglio', 'Molto bene', 'Perfetto'][r.stelle];
     velo(`<div class="esito">${prova || !r.stelle ? '' : `<div class="gran-stelle">${vediStelle(r.stelle)}</div>`}<h2>${tit}</h2><p>${r.consiglio}</p>${prova ? '<p class="nota">Le prove non danno stelle: servono per arrivare pronti.</p>' : ''}
       <dl>${r.dati.map(([k, v]) => `<div><dd>${v}</dd><dt>${k}</dt></div>`).join('')}</dl>${nuova ? `<p class="sblocco">Si è aperta: ${suc.t}</p>` : !prova && r.stelle === 1 && !puo && suc ? '<p class="nota">Servono 2 stelle per aprire la prossima lezione.</p>' : ''}<div class="riga">${b.join('')}</div></div>`);
@@ -198,6 +211,9 @@
     const b = e.target.closest('button'); if (!b || !app.contains(b)) return; const d = b.dataset; Suono.volume(P.imp.volume); Suono.avvia();
     if (d.vai === 'ingresso') return ingresso(); if (d.vai === 'impostazioni') return impostazioni();
     if ('chiudi' in d) { chiudiVelo(); if (vista.st && es && vista.nome === 'palco' && !(es.lett || es.i > 0 || es.n > 0)) monta(); else if (es) collega(); return aggiornaPiano(); }
+    if ('apriMidi' in d) return document.getElementById('midi').click();
+    if (d.togli) return velo(`<h2>Togliere questo file?</h2><p>Sparisce dall’app con le sue stelle. Il file originale non viene toccato.</p><div class="riga"><button class="grosso primo" data-chiudi>No, tienilo</button><button class="grosso" data-toglisi="${d.togli}">Sì, togli</button></div>`);
+    if (d.toglisi) { FileMidi.togli(d.toglisi); delete P.stelle[d.toglisi]; delete P.bpm[d.toglisi]; salva(); return vai('canzoni', undefined, { sostituisci: true }); }
     if (d.vai) return vai(d.vai);
     if (d.sett) { inSessione = false; return vai('settimana', +d.sett); }
     if (d.indietro) return vai('intro', d.indietro);
@@ -226,9 +242,15 @@
   app.addEventListener('input', e => { if (e.target.id === 'volume') { P.imp.volume = e.target.value / 100; Suono.volume(P.imp.volume); salva(); } });
   app.addEventListener('change', async e => {
     const t = e.target; if (t.dataset.imp) { P.imp[t.dataset.imp] = t.checked; salva(); Ingresso.suonaTasti = P.imp.suonaTasti; }
+    if (t.id === 'midi' && t.files[0]) { try { const l = await FileMidi.aggiungi(t.files[0]); vai('intro', l.id); } catch (x) { VISTE.canzoni(x.message); } return; }
+    if (vista.nome === 'intro' && (t.dataset.traccia !== undefined || t.dataset.pezzo)) {
+      const l = trova(vista.arg), n = l.file.battute, mani = l.scelte.mani.slice(); let { da, a } = l.brano;
+      if (t.dataset.pezzo) { const v = Math.max(1, Math.min(n, Math.round(+t.value) || 1)); if (t.dataset.pezzo === 'da') { da = v; a = Math.max(a, v); } else { a = v; da = Math.min(da, v); } } else mani[+t.dataset.traccia] = t.value;
+      FileMidi.cambia(l.id, { mani, da, a }); return vai('intro', l.id, { storia: false });
+    }
     if (t.id === 'copia' && t.files[0]) {
       try { const x = JSON.parse(await t.files[0].text()); if (!x || typeof x.stelle !== 'object' || !Array.isArray(x.giorni)) throw 0;
-        const st = {}; for (const l of LEZIONI) { const v = x.stelle[l.id]; if (v) st[l.id] = { s: Math.max(0, Math.min(3, v.s | 0)), quando: +v.quando || 0, volte: v.volte | 0 }; }
+        const st = {}; for (const l of [...LEZIONI, ...CANZONI, ...FileMidi.tutti]) { const v = x.stelle[l.id]; if (v) st[l.id] = { s: Math.max(0, Math.min(3, v.s | 0)), quando: +v.quando || 0, volte: v.volte | 0 }; }
         const bpm = {}; for (const k in x.bpm || {}) bpm[k] = Math.max(40, Math.min(140, +x.bpm[k] || 60));
         P = Object.assign(vuoto(), { stelle: st, bpm, giorni: x.giorni.filter(g => /^\d{4}-\d\d-\d\d$/.test(g)), imp: P.imp }); salva(); vai('home'); impostazioni('Progressi ripristinati.');
       } catch (x) { impostazioni('Questo file non è una copia dei progressi di questa app.'); }

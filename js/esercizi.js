@@ -50,7 +50,7 @@
       const p = this.passi[this.i]; if (!p) return;
       const coperto = this.nascosto && !this.esempio && this.errQui < 2, mani = [...new Set(p.note.map(e => e.mano))];
       Tastiera.segna(coperto ? [] : p.note);
-      q(this.scena, '.chi').textContent = coperto ? MANO[mani[0]] + ', leggi la nota' : mani.length > 1 ? 'Due mani insieme' : `${MANO[mani[0]]}, ${p.note.length > 1 ? 'dita' : 'dito'} ${p.note.map(e => e.dito).join(', ')}`;
+      q(this.scena, '.chi').textContent = coperto ? MANO[mani[0]] + ', leggi la nota' : mani.length > 1 ? 'Due mani insieme' : MANO[mani[0]] + (p.note[0].dito ? `, ${p.note.length > 1 ? 'dita' : 'dito'} ${p.note.map(e => e.dito).join(', ')}` : '');
       const g = q(this.scena, '.grande'); g.innerHTML = coperto ? '?' : p.note.map(e => `<span class="${e.mano}">${nome(e.m)}</span>`).join(' ');
       g.classList.toggle('tante', p.note.length > 2);
       q(this.scena, '.mano-qui').innerHTML = coperto ? '' : mani.sort().reverse().map(m => Mano(m, p.note.filter(e => e.mano === m).map(e => e.dito))).join('');
@@ -58,7 +58,7 @@
         const b = Math.floor(p.t / this.br.battuta), quante = this.br.battuta === 3 ? 4 : 3, da = Math.floor(b / quante) * quante;
         q(this.scena, '.spartito').innerHTML = Pentagramma.brano(this.br, da, quante, p.t, this.br.dx.length && this.br.sx.length ? 1100 : 860);
       } else {
-        q(this.scena, '.fila').innerHTML = this.passi.slice(this.i, this.i + 9).map((x, k) => `<div class="${k ? '' : 'ora'}">${x.note.slice().reverse().map(e => `<span class="${e.mano}">${nome(e.m)}<b>${e.dito}</b></span>`).join('')}</div>`).join('');
+        q(this.scena, '.fila').innerHTML = this.passi.slice(this.i, this.i + 9).map((x, k) => `<div class="${k ? '' : 'ora'}">${x.note.slice().reverse().map(e => `<span class="${e.mano}">${nome(e.m)}${e.dito ? `<b>${e.dito}</b>` : ''}</span>`).join('')}</div>`).join('');
       }
       q(this.scena, '.barra i').style.width = this.i / this.passi.length * 100 + '%';
     }
@@ -178,7 +178,8 @@
         const lw = Math.max(26, Math.min(p.w * w * (nero(e.m) ? 1.05 : .86), 92)), x = p.x * w - lw / 2, y1 = Math.min(h, y(e.t)), y0 = y(e.t + e.d) + 5, hh = Math.max(4, y1 - y0);
         g.globalAlpha = mia ? (e.stato < 0 ? .35 : 1) : .28; g.fillStyle = e.stato < 0 ? COL.no : e.stato === 2 && !this.esempio ? COL.ok : COL[e.mano];
         g.beginPath(); g.roundRect(x, y0, lw, hh, Math.min(12, hh / 2)); g.fill();
-        if (mia && hh > 26 && e.t > t - .1) {
+        if (mia && !e.dito) { if (hh > 15 && e.t > t - .1) { g.fillStyle = COL.scuro; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${lw < 40 ? 13 : 17}px system-ui, sans-serif`; g.fillText(nome(e.m), p.x * w, y1 - Math.min(14, hh / 2)); } }
+        else if (mia && hh > 26 && e.t > t - .1) {
           const r = Math.min(17, lw / 2 - 3), cy = y1 - r - 6, stretto = lw < 40; g.fillStyle = COL.scuro; g.beginPath(); g.arc(p.x * w, cy, r, 0, 7); g.fill();
           g.fillStyle = COL.chiaro; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${Math.round(r * 1.2)}px system-ui, sans-serif`; g.fillText(e.dito, p.x * w, cy + 1);
           if (cy - r - 12 > y0 + 8) { g.fillStyle = COL.scuro; g.font = `700 ${stretto ? 13 : 17}px system-ui, sans-serif`; g.fillText(nome(e.m), p.x * w, cy - r - 11); }

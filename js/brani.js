@@ -28,6 +28,7 @@
   }
   /* Eventi di un brano: una riga per ogni nota, con l'inizio t in tempi. */
   function eventi(br) {
+    if (br.lista) return br.lista.map(e => Object.assign({}, e));      // brano da file MIDI
     const out = [];
     for (const mano of ['dx', 'sx']) {
       (br[mano] || []).forEach((b, bi) => {
@@ -40,7 +41,7 @@
     }
     return out.sort((a, b) => a.t - b.t || a.m - b.m);
   }
-  const durata = br => Math.max((br.dx || []).length, (br.sx || []).length) * br.battuta;
+  const durata = br => br.tempi || Math.max((br.dx || []).length, (br.sx || []).length) * br.battuta;
 
   /* Scorciatoie per la posizione di Do: "E" = Mi da un tempo, "E2" = Mi da due tempi. */
   const posizione = (ottava, dita) => testo => testo.split('|').map(b => b.trim().split(/\s+/).map(tok => {
@@ -164,6 +165,52 @@
   const petzold = { autore: 'Christian Petzold, a lungo attribuito a Bach', battuta: 3, bpm: 66, diesis: true };
   B.minuettoDx = brano(Object.assign({ titolo: 'Minuetto in Sol, mano destra', dx: M_DX }, petzold));
   B.minuetto = brano(Object.assign({ titolo: 'Minuetto in Sol', dx: M_DX, sx: M_SX }, petzold));
+
+  /* ---------- canzoni famose (solo musica di pubblico dominio) ---------- */
+  const STELLINA_A = ['C4(1)1 C4(1)1 G4(4)1 G4(4)1', 'A4(5)1 A4(5)1 G4(4)2', '>F4(4)1 F4(4)1 E4(3)1 E4(3)1', 'D4(2)1 D4(2)1 C4(1)2'];
+  const STELLINA_B = dx('G G F F|E E D2|G G F F|E E D2');
+  B.stellina = brano({ titolo: 'Brilla brilla la stellina', autore: 'Melodia tradizionale francese (Ah! vous dirai-je, maman)', bpm: 80,
+    dx: [...STELLINA_A, ...STELLINA_B, ...STELLINA_A],
+    sx: sx('C4|F2 C2|F2 C2|G2 C2|C2 F2|C2 G2|C2 F2|C2 G2|C4|F2 C2|F2 C2|G2 C2') });
+  B.auguri = brano({ titolo: 'Tanti auguri a te', autore: 'Mildred e Patty Hill, 1893', battuta: 3, bpm: 90,
+    dx: ['R2 G4(1).75 G4(1).25', 'A4(2)1 G4(1)1 C5(4)1', 'B4(3)2 G4(1).75 G4(1).25', 'A4(2)1 G4(1)1 D5(5)1', 'C5(4)2 G4(1).75 G4(1).25',
+      '>G5(5)1 E5(3)1 C5(1)1', '>B4(3)1 A4(2)2', 'R2 >F5(4).75 F5(4).25', 'E5(3)1 C5(1)1 D5(2)1', 'C5(1)3'],
+    sx: sx('R3|C3|G3|G3|C3|C3|F3|F3|G3|C3') });
+  B.santi = brano({ titolo: 'When the Saints Go Marching In', autore: 'Spiritual tradizionale americano', bpm: 96,
+    dx: dx('R C E F|G4|R C E F|G4|R C E F|G2 E2|C2 E2|D4|R E E D|C3 C|E2 G2|G F3|R2 E F|G2 E2|C2 D2|C4'),
+    sx: sx('C4|C4|C4|C4|C4|C4|C4|G4|G4|C4|C4|F4|C4|C4|G4|C4') });
+  B.astro = brano({ titolo: 'Astro del ciel', autore: 'Franz Xaver Gruber, 1818 (Stille Nacht)', battuta: 3, bpm: 76,
+    dx: ['G4(3)1.5 A4(4).5 G4(3)1', 'E4(1)3', 'G4(3)1.5 A4(4).5 G4(3)1', 'E4(1)3',
+      '>D5(5)2 D5(5)1', 'B4(3)3', 'C5(4)2 C5(4)1', 'G4(1)3',
+      '>A4(3)2 A4(3)1', 'C5(5)1.5 B4(4).5 A4(3)1', 'G4(2)1.5 A4(3).5 G4(2)1', '>E4(1)3',
+      '>A4(3)2 A4(3)1', 'C5(5)1.5 B4(4).5 A4(3)1', 'G4(2)1.5 A4(3).5 G4(2)1', '>E4(1)3',
+      '>D5(3)2 D5(3)1', 'F5(5)1.5 D5(3).5 B4(1)1', 'C5(2)3', 'E5(4)3',
+      '>C5(5)1.5 G4(2).5 E4(1)1', '>G4(5)1.5 F4(4).5 D4(2)1', 'C4(1)3'],
+    sx: sx('C3|C3|C3|C3|G3|G3|C3|C3|F3|F3|C3|C3|F3|F3|C3|C3|G3|G3|C3|C3|C3|G3|C3') });
+  B.elisa = brano({ titolo: 'Per Elisa, il tema', autore: 'Ludwig van Beethoven, 1810', battuta: 3, bpm: 100,
+    dx: ['R2 E5(5).5 D#5(4).5', 'E5(5).5 D#5(4).5 E5(5).5 B4(2).5 D5(4).5 C5(3).5', 'A4(1)1 R.5 >C4(1).5 E4(2).5 A4(3).5',
+      'B4(4)1 R.5 >E4(1).5 G#4(3).5 B4(4).5', 'C5(5)1 R.5 >E4(1).5 E5(5).5 D#5(4).5',
+      'E5(5).5 D#5(4).5 E5(5).5 B4(2).5 D5(4).5 C5(3).5', 'A4(1)1 R.5 >C4(1).5 E4(2).5 A4(3).5',
+      'B4(4)1 R.5 >E4(1).5 C5(5).5 B4(4).5', 'A4(3)3'] });
+  B.quinta = brano({ titolo: 'Quinta sinfonia, l’attacco', autore: 'Ludwig van Beethoven, 1808', battuta: 2, bpm: 100,
+    dx: ['R.5 G4(4).5 G4(4).5 G4(4).5', 'D#4(2)2', 'R2', 'R.5 F4(3).5 F4(3).5 F4(3).5', 'D4(1)2', 'R2',
+      'R.5 G4(4).5 G4(4).5 G4(4).5', 'D#4(2)2', 'R.5 G#4(5).5 G#4(5).5 G#4(5).5', 'G4(4)2', 'R.5 >D#5(3).5 D#5(3).5 D#5(3).5', 'C5(1)2'] });
+  B.grieg = brano({ titolo: 'Nell’antro del re della montagna', autore: 'Edvard Grieg, 1875', bpm: 80,
+    dx: ['A4(1).5 B4(2).5 C5(3).5 D5(4).5 E5(5).5 C5(3).5 E5(5)1', 'D#5(4).5 B4(2).5 D#5(4)1 D5(3).5 A#4(1).5 D5(3)1',
+      'A4(1).5 B4(2).5 C5(3).5 D5(4).5 E5(5).5 C5(3).5 E5(5).5 >A5(5).5', 'G5(4).5 E5(2).5 C5(1).5 E5(2).5 G5(4)2'] });
+  B.toccata = brano({ titolo: 'Toccata e fuga in re minore, l’attacco', autore: 'Johann Sebastian Bach', bpm: 50,
+    dx: ['A4(5).5 G4(4).5 A4(5)3', 'G4(4).5 F4(3).5 E4(2).5 D4(1).5 >C#4(1)1 D4(2)1', 'R4', 'R4', '>D4+F4+A4(1,3,5)4'],
+    sx: ['R4', 'R4', 'A3(1).5 G3(2).5 A3(1)3', 'G3(2).5 F3(3).5 E3(4).5 D3(5).5 >C#3(5)1 D3(4)1', '>D2+D3(5,1)4'] });
+
+  /* Autostrada di notte: brano originale, synth anni '80 in Fa minore. Destra ferma su cinque tasti, sinistra a ottave. */
+  const N_A = ['C5(5).75 G#4(3).75 A#4(4).5 G#4(3).75 G4(2).75 F4(1).5', 'G#4(3).75 F4(1).75 G4(2).5 G#4(3)1 R1',
+    'C5(5).75 G#4(3).75 A#4(4).5 C5(5).75 A#4(4).75 G#4(3).5', 'G4(2).75 A#4(4).75 G#4(3).5 G4(2)1 R1'];
+  const N_B = ['F4(1).25 G4(2).25 G#4(3).5 G#4(3).5 A#4(4).5 G#4(3)1 F4(1)1', 'G4(2).25 G#4(3).25 A#4(4).5 A#4(4).5 C5(5).5 A#4(4)1 G4(2)1',
+    'C5(5).5 A#4(4).25 G#4(3).25 A#4(4).5 G#4(3).25 G4(2).25 G#4(3).5 G4(2).5 F4(1)1', 'G4(2).75 G#4(3).75 G4(2).5 G4(2)2'];
+  const ottave = r => '>' + Array(4).fill(`${r}2(5).5 ${r}3(1).5`).join(' ');
+  const N_SA = ['F', 'C#', 'G#', 'D#'].map(ottave);
+  B.notte = brano({ titolo: 'Autostrada di notte', autore: 'Brano originale in stile synth anni ’80', bpm: 84, timbri: { dx: 'synth', sx: 'basso' }, batteria: true,
+    dx: [...N_A, ...N_B, ...N_A, 'F4(1)4'], sx: [...N_SA, ...['C#', 'D#', 'F', 'C'].map(ottave), ...N_SA, '>F2(5)4'] });
 
   /* ---------- riscaldamenti ---------- */
   const R = [
@@ -374,6 +421,52 @@
     LEZIONI.push(l);
   }); });
 
-  const API = { NOMI, nome, nero, midi, leggiBattuta, eventi, durata, BRANI: B, RISCALDAMENTI: R, SETTIMANE: S, LEZIONI };
+  /* ---------- canzoni famose: fuori dal percorso, sempre aperte ----------
+     livello: in che settimana del percorso si hanno le basi per suonarla.
+     timbro: cosa scegliere sul pianoforte (pulsanti diretti o GM TIMBRE). */
+  const GM = n => `Sul piano: GM TIMBRE ${n} (con la spia UP/DOWN spenta). Se il suono non torna, prova il numero accanto: alcuni piani contano da 0.`;
+  const CANZONI = [
+    { brano: 'stellina', livello: 5, fig: 'mani', timbro: 'Sul piano: pulsante PIANO. Per un suono da carillon prova GM TIMBRE 11.', punti: [
+      'Tutta vicino al Do centrale. Il Sol lo prende il 4, così il La resta al mignolo.',
+      'Dalla terza battuta la mano torna nella posizione di Do: Fa con il 4.',
+      'La sinistra cambia nota a metà battuta. Prima impara la destra da sola.'] },
+    { brano: 'auguri', livello: 8, fig: 'mani', timbro: 'Sul piano: pulsante PIANO.', punti: [
+      'È in tre tempi. Ogni frase parte con due note “Tan-ti”: la prima lunga, la seconda cortissima.',
+      'Si parte dal Sol con il pollice, quello sopra il Do centrale.',
+      'Su “caro…” la mano salta in alto: il mignolo va sul Sol acuto.'] },
+    { brano: 'santi', livello: 5, fig: 'mani', timbro: GM(57) + ' È la tromba.', punti: [
+      'Tutta nella posizione di Do, come le prime settimane.',
+      'Ogni frase parte dopo una pausa: conta “uno” e suona sul “due”.',
+      'Le note lunghe sono il bello del brano: tienile fino in fondo.'] },
+    { brano: 'astro', livello: 8, fig: 'mani', timbro: 'Sul piano: pulsante STRINGS, o PIANO per una versione più intima.', punti: [
+      'Tre tempi, lento. Il ritmo “lunga-corta-media” di “Astro del ciel” torna sempre uguale.',
+      'La mano cambia posizione più volte: le frecce sullo schermo ti dicono dove.',
+      'A sinistra bastano tre note: Do, Fa e Sol.'] },
+    { brano: 'elisa', livello: 11, fig: 'dx', timbro: 'Sul piano: pulsante PIANO.', punti: [
+      'Il Mi e il Re♯ si alternano con il 5 e il 4: il Re♯ è il tasto nero tra Re e Mi.',
+      'Dopo il La la mano scende veloce al Do centrale: preparala mentre tieni il La.',
+      'Va in crome e semicrome: impara prima con “Prova senza tempo”.'] },
+    { brano: 'quinta', livello: 7, fig: 'dx', timbro: 'Sul piano: pulsante STRINGS. Sono gli archi dell’orchestra.', punti: [
+      'Il famoso ta-ta-ta-taaa: tre note corte dopo una piccola pausa, poi una lunga.',
+      'Il Re♯ è lo stesso tasto del Mi♭: nello spartito di Beethoven si chiama Mi♭.',
+      'Pollice sul Re sopra il Do centrale, un dito per tasto contando anche i neri.'] },
+    { brano: 'grieg', livello: 11, fig: 'dx', timbro: GM(46) + ' Sono gli archi pizzicati, come nell’originale.', punti: [
+      'Pollice sul La sopra il Do centrale. È tutta in crome, come passi in punta di piedi.',
+      'Nella seconda battuta arrivano due tasti neri: il Re♯ con il 4, il La♯ con il pollice.',
+      'Parti lento. Nell’originale la musica accelera sempre di più: quando la sai, alza il metronomo.'] },
+    { brano: 'toccata', livello: 11, fig: 'mani', timbro: 'Sul piano: pulsante CHURCH ORGAN.', punti: [
+      'Prima la destra, poi la stessa frase un’ottava sotto con la sinistra. Alla fine, accordo di Re minore con tutte e due.',
+      'Il La-Sol-La iniziale è velocissimo, poi la nota resta: lasciala suonare.',
+      'Il Do♯ è il tasto nero tra Do e Re.'] },
+    { brano: 'notte', livello: 11, fig: 'mani', timbro: 'Sul piano: GM TIMBRE 82, synth graffiante, o 81 più morbido. Con SPLIT, a sinistra prova il 39, basso synth.', punti: [
+      'La destra non si sposta mai: Fa 1, Sol 2, Sol♯ 3, La♯ 4, Do 5. In uno spartito in Fa minore Sol♯ si chiama La♭ e La♯ si chiama Si♭.',
+      'Il ritmo è sincopato: dividi ogni tempo in quattro parti e conta. Parti da 50 al minuto.',
+      'La sinistra salta di ottava: mignolo in basso, pollice in alto. Prima Destra, poi Sinistra, poi Insieme.'] }
+  ].map((c, i) => {
+    const br = B[c.brano];
+    return Object.assign(c, { id: 'c' + (i + 1), canzone: true, t: br.titolo, tipo: 'ritmo', nomeBrano: c.brano, brano: br, punti: [...c.punti, c.timbro] });
+  });
+
+  const API = { NOMI, nome, nero, midi, leggiBattuta, eventi, durata, BRANI: B, RISCALDAMENTI: R, SETTIMANE: S, LEZIONI, CANZONI };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.Dati = API;
 })(typeof window !== 'undefined' ? window : globalThis);
