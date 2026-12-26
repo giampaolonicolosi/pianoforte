@@ -277,6 +277,80 @@
   B.elisaVolo = elisa('Per Elisa: la salita e la discesa', 60, E_V);
   B.elisaIntera = elisa('Per Elisa, intera', 100, [...E_VIA, ...E_T, ...E_CAPO, ...E_T, ...E_RIT, ...E_RIT, ...E_B, ...E_T, ...E_RIT2, ...E_C, ...E_V, ...E_T, ...E_RIT2, ...E_ULT]);
 
+  /* ---------- Vivaldi, Le quattro stagioni op. 8 (1725): riduzioni facili per l'app, trasportate in Do o La minore.
+     Melodia e bassi dagli spartiti Mutopia 301 (primavera), 336 (estate), 350 (autunno), 351 (inverno), CC BY-SA. ---------- */
+  const viv = 'Antonio Vivaldi, 1725. Riduzione facile', ripeti = (x, n) => Array(n).fill(x).join(' ');
+  const P1 = 'E4(3).5 E4(3).5 E4(3).5 D4(2).25 C4(1).25 G4(5)1.5 G4(5).25 F4(4).25', P2 = 'E4(3).5 F4(4).25 G4(5).25 F4(4).5 E4(3).5 ';
+  const P3 = 'G4(4).5 F4(3).25 E4(2).25 F4(3).5 G4(4).5 A4(5).5 G4(4)1 C4(1).5', PB = 'C3(5)2 C3(5)2', PC = 'C3(5)1 F3(2)1 G3(1)2';
+  B.primavera = brano({ titolo: 'La primavera, primo movimento', autore: viv, bpm: 80,
+    dx: ['R3.5 C4(1).5', P1, P1, P2 + '>D4(4).5 B3(2).5 G3(1).5 C4(4).5', '>' + P1, P1, P2 + 'D4(2)1 R.5 C4(1).5', P3, P3, '>A4(5).5 G4(4)1 F4(3).5 >E4(3).5 D4(2).25 C4(1).25 D4(2)1',
+      'C4(1)1 R.5 C4(1).5 G4(4).5 F4(3).25 E4(2).25 F4(3).5 G4(4).5', 'A4(5).5 G4(4)1 C4(1).5 G4(4).5 F4(3).25 E4(2).25 F4(3).5 G4(4).5', 'A4(5).5 G4(4)1 C4(1).5 A4(5).5 G4(4)1 F4(3).5', '>E4(3).5 D4(2).25 C4(1).25 D4(2)1 C4(1)2'],
+    sx: ['R4', PB, PB, PC, PB, PB, PC, PB, PB, 'C3(5)3 G3(1)1', PB, PB, PB, 'C3(5)1 G3(1)1 C3(5)2'] });
+  const e6 = (a, d) => `${a}.5 ${ripeti(d + '.5', 5)}`, SE = t => 'R.25 ' + t.split(' ').map(x => x + '.25').join(' ');
+  const E16 = SE('>E5(5) D5(4) C5(3) B4(2) A4(1) >G#4(4) F#4(3) E4(2) D4(1) >C4(3) B3(2)'), T3 = n => ripeti(n + '1', 3);
+  B.estate = brano({ titolo: 'L’estate, il temporale', autore: viv, battuta: 3, bpm: 80,
+    dx: [e6('A4(5)', 'A3(1)'), e6('G4(4)', 'A3(1)'), e6('F4(3)', 'A3(1)'), 'E4(2).5 A3(1).5 A3(1).5 A3(1).5 A3(1).5 R.5', 'R3',
+      e6('>E5(5)', 'E4(1)'), e6('D5(4)', 'E4(1)'), e6('C5(3)', 'E4(1)'), 'B4(2).5 E4(1).5 E4(1).5 E4(1).5 E4(1).5 R.5', E16, ripeti('A3(1).5', 6),
+      SE('>A5(5) G5(4) F5(3) E5(2) D5(1) >C5(4) B4(3) A4(2) G4(1) >F4(3) E4(2)'), ripeti('D4(1).5', 6), SE('>C5(5) B4(4) A4(3) G4(2) F4(1) >E4(4) D4(3) C4(2) B3(1) >A3(3) G3(2)'), ripeti('F3(1).5', 6),
+      E16, ripeti('A3(1).5', 6), E16, 'A3(1)3'],
+    sx: [...Array(4).fill('>A2+E3(5,1)3'), 'R3', ...Array(4).fill('>E2+B2(5,1)3'), 'R3', ...Array(2).fill(T3('A2(2)')), ...Array(2).fill('>' + T3('D3(1)')), ...Array(2).fill('>' + T3('F2(5)')), ...Array(2).fill('>' + T3('A2(2)')), 'A2(2)3'] });
+  const A3E = 'E4(3).5 E4(3).5 E4(3).5 F4(4).5', A1 = A3E + ' E4(3)1 E4(3).5 F4(4).5', A3 = 'E4(3).5 D4(2).25 E4(3).25 F4(4).5 E4(3).5 D4(2)1 R1', AC = 'E4(3).5 D4(2).25 E4(3).25 F4(4).5 D4(2).5';
+  B.autunno = brano({ titolo: 'L’autunno, la danza dei contadini', autore: viv, bpm: 80,
+    dx: [A1, 'E4(3).5 E4(3).5 E4(3).5 E4(3).5 F4(4)1 E4(3).5 F4(4).5', A3, A1, A1, A3, 'E4(3).5 E4(3).5 E4(3).5 G4(5).5 >A3(1)1 A3(1).5 A3(1).5', '>D4(3).5 D4(3).5 D4(3).5 F4(5).5 >G3(1)1 G3(1).5 C4(4).5',
+      '>' + A3E + ' ' + A3E, A3E + ' ' + AC, 'E4(3)1 R1 ' + A3E, A3E + ' ' + A3E, AC + ' C4(1)1 R1'],
+    sx: [PB, PB, PC, PB, PB, PC, 'C3(5).5 E3(3).5 E3(3).5 C3(5).5 D3(4)2', 'D3(4).5 G3(1)1.5 C3(5)2', PB, 'C3(5)2 C3(5)1 F3(2).5 G3(1).5', 'C3(5)1 R1 C3(5)2', PB, 'C3(5)1 F3(2).5 G3(1).5 C3(5)1 R1'] });
+  const C1 = 'C4(1).75 G4(5).25 C4(1)1 C4(1)1', C3 = 'C4(1).75 G4(5).25 F4(4)1 E4(3)1', CB = 'C2(5)1 C3(1)1 C3(1)1', CC = 'C2(5)1 F2(3)1 F#2(2)1';
+  B.caccia = brano({ titolo: 'L’autunno, la caccia', autore: viv, battuta: 3, bpm: 120,
+    dx: [C1, C1, C3, 'D4(2)1 D4(2)1 D4(2)1', C1, C1, C3, 'D4(2)2 R1', 'C4(1)1 R2'], sx: [CB, CB, CC, 'G2(1)3', CB, CB, CC, 'G2(1)2 R1', 'C2(5)1 R2'] });
+  const I2 = '>F5(5).25 E5(4).25 D5(3).25 C5(2).25 B4(1).5 F5(5).5 F5(5).5 E5(4).5 R.5 E5(4).5', I14 = 'D5(5).25 B4(3).25 A4(2).25 G4(1).25 >E5(3).25 F5(4).25 G5(5).25 E5(3).25 >D5(5).5 G4(1).5 R.5 ';
+  const due = (a, b) => `${a}2 ${b}2`, ISOL = '>G2(5)', IDO = 'C3(2)', IRE = 'D3(1)';
+  B.inverno = brano({ titolo: 'L’inverno, il Largo', autore: viv, bpm: 50,
+    dx: ['C5(1).5 G5(5).25 F5(4).25 E5(3).5 D5(2).25 C5(1).25 >D5(5).5 G4(1).5 R.5 G4(1).5', I2, '>D5(1).5 E5(2).25 F5(3).25 >G5(1).5 A5(2).25 B5(3).25 >C5(1).5 D5(2).25 E5(3).25 >F5(1).5 G5(2).25 A5(3).25',
+      '>B4(1).5 C5(2).25 D5(3).25 >E5(1).5 F5(2).25 G5(3).25 >A4(1).5 B4(2).25 C5(3).25 D5(4).5 E5(5).25 C5(3).25', '>B4(4)1.25 G4(2).25 F#4(1).25 G4(2).25 D5(5)1.25 G4(2).25 F#4(1).25 G4(2).25',
+      'E5(5)1.25 G4(2).25 F#4(1).25 G4(2).25 >F#5(5)1.25 D5(3).25 C5(2).25 D5(3).25', '>G5(5).5 G4(1).5 R.5 G5(5).5 G5(5).25 F#5(4).25 E5(3).25 D5(2).25 C5(1).25 >B4(3).25 A4(2).25 G4(1).25', 'A4(2)1.5 G4(1).5 G4(1)1 R1',
+      'G4(1).5 D5(5).25 C5(4).25 B4(3).5 A4(2).25 G4(1).25 >A4(5).5 D4(1).5 R.5 D4(1).5', '>C5(5).25 B4(4).25 A4(3).25 G4(2).25 F#4(1).5 C5(5).5 C5(5).5 B4(4).5 R.5 >G4(1).5', I2,
+      '>A4(1).5 B4(2).25 C5(3).25 >D5(1).5 E5(2).25 F5(3).25 >B4(1).5 C5(2).25 D5(3).25 >E5(1).5 F5(2).25 G5(3).25', '>C5(1).5 D5(2).25 E5(3).25 >F5(1).5 G5(2).25 A5(3).25 >B4(3)1 R.5 B4(3).25 C5(4).25',
+      I14 + 'B4(3).25 C5(4).25', I14 + '>D5(2).25 G5(5).25', '>E5(3).5 D5(2).25 C5(1).25 >B4(1).75 C5(2).25 C5(2)2', 'C5(2)4'],
+    sx: [due(IDO, 'G2(5)'), due('G2(5)', IDO), due('B2(3)', 'A2(4)'), 'G2(5)2 >F2(5)1 F#2(4)1', due(ISOL, 'G2(5)'), 'C3(2)4', due('G2(5)', IRE), due(IRE, 'G2(5)'), due('G2(5)', IRE), due(IRE, 'G2(5)'), due('G2(5)', IDO),
+      due('>F2(5)', 'G2(4)'), due('>A2(4)', 'G2(5)'), 'G2(5)4', 'G2(5)4', 'C3(2)1 G2(5)1 C3(2)2', 'C3(2)4'] });
+
+  /* ---------- Mozart: note originali a due mani; senza abbellimenti, trillo della sonata semplificato ---------- */
+  const moz = 'Wolfgang Amadeus Mozart, ';
+  const T1 = 'A3(5).5 C4+E4(3,1).5 C4+E4(3,1).5 C4+E4(3,1).5', T2 = 'A3(5).5 C4+E4(3,1).5 A3(5).5 C4+E4(3,1).5', T5 = 'E3(5).5 B3+E4(2,1).5 B3+E4(2,1).5 B3+E4(2,1).5';
+  const T5D = 'B5(5).5 F#5+A5(2,4).5 E5+G5(1,3).5 F#5+A5(2,4).5', TS = '>B5(4).25 A5(3).25 G#5(2).25 A5(1).25 B5(4).25 A5(3).25 G#5(2).25 A5(1).25';
+  const T18 = ['C5(3).5 R.5 >D5(4).25 C5(3).25 B4(2).25 C5(1).25', 'E5(3).5 R.5 >F5(4).25 E5(3).25 D#5(2).25 E5(1).25', TS];
+  const T10 = 'E5+G5(3,5).5 E5+G5(3,5).5 >A5(5).25 G5(4).25 F5(3).25 E5(2).25', T14 = 'C5+E5(3,5).5 C5+E5(3,5).5 >F5(5).25 E5(4).25 D5(3).25 C5(2).25';
+  const TL = (a, b) => `>${a}2(5).5 ${a}3(1).5 >${b}(5).5 ${b.replace(/\d/, n => +n + 1)}(1).5`;
+  B.turca = brano({ titolo: 'Marcia turca, l’inizio', autore: moz + '1783 (sonata K 331)', battuta: 2, bpm: 80,
+    dx: ['R1 B4(4).25 A4(3).25 G#4(2).25 A4(1).25', ...T18, 'C6(3)1 A5(1).5 C6(3).5', '>' + T5D, T5D, 'B5(5).5 F#5+A5(2,4).5 E5+G5(1,3).5 >D#5+F#5(2,4).5', 'E5(1)1 >C5+E5(1,3).5 D5+F5(2,4).5',
+      T10, '>B4+D5(3,5).5 G4(1).5 >C5+E5(1,3).5 D5+F5(2,4).5', T10, '>B4+D5(2,4)1 >A4+C5(1,3).5 B4+D5(2,4).5', T14, '>G#4+B4(3,5).5 E4(1).5 >A4+C5(1,3).5 B4+D5(2,4).5', T14, '>G#4+B4(2,4)1 B4(4).25 A4(3).25 G#4(2).25 A4(1).25',
+      ...T18, 'C6(3)1 A5(1).5 B5(2).5', 'C6(3).5 B5(2).5 A5(1).5 >G#5(2).5', 'A5(3).5 >E5(3).5 F5(4).5 D5(2).5', 'C5(1)1 >B4(3).75 A4(2).125 B4(3).125', 'A4(2)1 R1'],
+    sx: ['R2', T1, T1, T2, T1, '>' + T5, T5, 'E3(5).5 B3+E4(2,1).5 >B2(5).5 B3(1).5', '>E3(3)1 R1', '>C3(5).5 C4(1).5 >E3(5).5 E4(1).5', '>G3(3)1 R1', '>C3(5).5 C4(1).5 >E3(5).5 E4(1).5', '>G3(3)1 R1',
+      TL('A', 'C3'), '>E3(3)1 R1', TL('A', 'C3'), '>E3(3)1 R1', '>' + T1, T1, T2, '>F3(5).5 A3+D#4(3,1).5 A3+D#4(3,1).5 A3+D#4(3,1).5', '>E3(5).5 A3+E4(3,1).5 >D3(5).5 F3+B3(3,1).5', '>C3(5).5 E3+A3(3,1).5 >D3(5).5 F3+B3(3,1).5',
+      '>E3+A3(4,1).5 E3+A3(4,1).5 E3+G#3(4,2).5 E3+G#3(4,2).5', '>A2+A3(5,1)1 R1'] });
+  const s16 = t => t.split(' ').map(x => x + '.25').join(' '), alb = (a, b, c) => ripeti(`${a}(5).5 ${b}(1).5 ${c}(3).5 ${b}(1).5`, 2), KG = 'C4(5).5 G4(1).5 E4(3).5 G4(1).5';
+  B.facile = brano({ titolo: 'Sonata facile, l’inizio', autore: moz + '1788 (sonata K 545)', bpm: 80,
+    dx: ['C5(1)2 E5(3)1 G5(5)1', '>B4(2)1.5 C5(3).25 D5(4).25 C5(3)1 R1', '>A5(4)2 G5(3)1 C6(5)1', '>G5(4)1 F5(3).5 E5(2).25 F5(3).25 E5(2)1 R1',
+      '>A4(1).5 ' + s16('B4(2) C5(3) D5(1) E5(2) F5(3) G5(4) A5(5) G5(4) F5(3) E5(2) D5(1) C5(3) B4(2) A4(1)'), '>G4(1).5 ' + s16('A4(2) B4(3) C5(1) D5(2) E5(3) F5(4) G5(5) F5(4) E5(3) D5(2) C5(1) B4(3) A4(2) G4(1)'),
+      '>F4(1).5 ' + s16('G4(2) A4(3) B4(1) C5(2) D5(3) E5(4) F5(5) E5(4) D5(3) C5(2) B4(1) A4(3) G4(2) F4(1)'), '>E4(1).5 ' + s16('F4(2) G4(3) A4(1) B4(2) C5(3) D5(4) E5(5) D5(4) C5(3) B4(2) A4(1) G4(3) F4(2) E4(1)'),
+      '>D4(1).5 ' + s16('E4(2) F4(3) G4(1) A4(2) B4(3) C#5(4) D5(5) >A4(1) B4(2) C#5(3) D5(1) E5(2) F5(3) G5(4)'), s16('>A5(3) B5(4) C6(5) B5(4) A5(3) G5(2) F5(1) E5(2) F5(1) G5(2) A5(3) G5(2) F5(1) E5(3) D5(2) C5(1)'),
+      '>B4(1).5 G5(5).5 E5(3).5 C5(1).5 D5(2).5 G5(5).5 E5(3).5 C5(1).5', 'D5(2)1 >B4+D5+G5(1,2,5)1 >G4(1)1 R1'],
+    sx: [alb('C4', 'G4', 'E4'), 'D4(4).5 G4(1).5 F4(2).5 G4(1).5 ' + KG, 'C4(5).5 A4(1).5 F4(2).5 A4(1).5 >' + KG, '>B3(5).5 G4(1).5 D4(3).5 G4(1).5 >' + KG,
+      '>F4(1)1 R2 >F3+C4(5,1)1', '>E3+C4(5,1)1 R2 E3+C4(5,1)1', '>D3+C4(5,1)1 R2 D3+B3(5,1)1', '>C3+C4(5,1)1 R2 C3+E3(5,3)1', '>F3+A3(3,1)4', 'F3(3)1.5 G3(2).5 A3(1)1.5 F#3(3).5',
+      '>' + s16('G2(5) B2(3) D3(2) G3(1) G2(5) C3(3) E3(2) G3(1) G2(5) B2(3) D3(2) G3(1) G2(5) C3(3) E3(2) G3(1)'), 'G2(5)1 G3(1)1 G2(5)1 R1'] });
+  const N1 = 'G4(2)1 R.5 D4(1).5 G4(2)1 R.5 D4(1).5', N6 = '>G4(3).5 F#4(2).5 F#4(2)1.5 A4(4).5 C5(5).5 F#4(2).5', NP = 'G3(1)2 G3(1)2';
+  B.serenata = brano({ titolo: 'Piccola serenata notturna, l’inizio', autore: moz + '1787 (K 525). Riduzione per pianoforte', bpm: 90,
+    dx: [N1, 'G4(2).5 D4(1).5 G4(2).5 B4(3).5 D5(5)1 R1', '>C5(4)1 R.5 A4(2).5 C5(4)1 R.5 A4(2).5', 'C5(4).5 A4(2).5 F#4(1).5 A4(2).5 >D4(1)1 R1', '>G4(1).5 R.5 G4(1)1.5 B4(3).5 A4(2).5 G4(1).5', N6,
+      'A4(4).5 G4(3).5 G4(3)1.5 B4(5).5 A4(4).5 G4(3).5', N6, 'G4(3).5 G4(3).5 F#4(2).5 E4(1).25 F#4(2).25 G4(3).5 G4(3).5 >A4(3).5 G4(2).25 A4(3).25', 'B4(4).5 B4(4).5 >C5(3).5 B4(2).25 C5(3).25 D5(4)1 R1'],
+    sx: ['G3(3)1 R.5 D3(5).5 G3(3)1 R.5 D3(5).5', 'G3(3).5 D3(5).5 G3(3).5 B3(2).5 D4(1)1 R1', '>C4(1)1 R.5 A3(3).5 C4(1)1 R.5 A3(3).5', 'C4(1).5 A3(3).5 F#3(5).5 A3(3).5 >D3(5)1 R1', '>' + NP, NP, NP, NP, '>G3(3)1 A3(2)1 B3(1)1 F#3(4)1', 'G3(3)1 A3(2)1 B3(1)1 R1'] });
+
+  /* ---------- Liszt, Liebestraum n. 3: il tema, in Do e semplificato (l'originale completo è in liszt.js) ---------- */
+  const L4 = 'E4(3)2 E4(3)1 F4(4)2 E4(3)1', L6 = 'A3(1)1 B3(2)1 C4(3)1 E4(5)2 D4(4)1', L7 = 'C4(3)3 R2 G3(1)1', LL = t => ripeti(t.split(' ').map(x => x + '1').join(' '), 2);
+  const LDO = LL('C2(5) G2(2) C3(1)'), LMI = LL('>E2(5) G#2(3) D3(1)'), LLA = LL('>A2(5) C#3(3) G3(1)'), LRE = LL('>D2(5) F#2(3) C3(1)'), LSOL = LL('>G2(5) B2(3) F3(1)');
+  B.sogno = brano({ titolo: 'Sogno d’amore, il tema facile', autore: 'Franz Liszt, 1850 (Liebestraum n. 3). Riduzione facile in Do', battuta: 6, bpm: 90,
+    dx: ['R5 G3(1)1', 'E4(3)3 E4(3)3', 'E4(3)5 E4(3)1', L4, 'E4(3)3 >A3(1)2 A3(1)1', L6, L7, 'E4(3)3 E4(3)3', 'E4(3)5 E4(3)1', L4, '>A4(5)5 A3(1)1', L6, 'C4(3)6'],
+    sx: ['R6', LDO, LMI, LLA, LRE, LSOL, '>' + LDO, LDO, LMI, LLA, LRE, LSOL, '>C2(5)1 G2(2)1 C3(1)4'] });
+
   /* ---------- riscaldamenti ---------- */
   const R = [
     { fino: 2, titolo: 'Sciogli la destra', brano: brano({ titolo: 'Riscaldamento', bpm: 60, dx: dx('C D E F|G F E D|C E D F|E G F D|C4') }),
@@ -550,13 +624,35 @@
     { brano: 'elisaIntera', gruppo: 'elisa', passo: 'Tutto il brano', livello: 12, fig: 'mani', punti: [
       'Tutte le note del brano, a due mani e con i ritornelli.',
       'Il tema è lo stesso ogni volta: le parti nuove sono solo la 3, la 4 e la 5.',
-      'Il tempo consigliato, 100 crome al minuto, è comodo. Dal vivo si suona più veloce.'] }
+      'Il tempo consigliato, 100 crome al minuto, è comodo. Dal vivo si suona più veloce.'] },
+    { brano: 'primavera', gruppo: 'stagioni', passo: 'Primavera', livello: 6, fig: 'mani', timbro: 'Sul piano: pulsante STRINGS.', punti: [
+      'È la melodia che conosci tutti: per quasi tutto il brano la mano sta nella posizione di Do.', 'Ogni frase si ripete: la prima volta forte, la seconda piano, come un’eco.', 'L’originale è in Mi maggiore, qui è in Do: niente tasti neri.'] },
+    { brano: 'estate', gruppo: 'stagioni', passo: 'Estate', livello: 12, fig: 'mani', timbro: 'Sul piano: pulsante STRINGS.', punti: [
+      'È il temporale. Il pollice ribatte la nota bassa, le altre dita scendono di un gradino a battuta.', 'Le scale veloci sono i lampi: imparale da sole, lentissime.', 'Nell’originale le note ribattute sono veloci il doppio: qui sono crome.'] },
+    { brano: 'autunno', gruppo: 'stagioni', passo: 'Autunno', livello: 6, fig: 'mani', timbro: 'Sul piano: pulsante STRINGS.', punti: [
+      'È una danza: note corte e leggere.', 'Quasi tutto sta tra Do e Sol. Solo a metà la mano si sposta in basso.', 'Anche qui la seconda frase è l’eco della prima.'] },
+    { brano: 'caccia', gruppo: 'stagioni', passo: 'Autunno', livello: 7, fig: 'mani', timbro: GM(61) + ' Sono i corni.', punti: [
+      'Tre tempi. Il Sol è un lampo appena prima del secondo tempo: ta… ta-ta, ta.', 'La mano destra non si sposta mai dalla posizione di Do.', 'La sinistra salta di ottava: mignolo in basso, pollice in alto.'] },
+    { brano: 'inverno', gruppo: 'stagioni', passo: 'Inverno', livello: 12, fig: 'mani', timbro: 'Sul piano: GM TIMBRE 41 è il violino, oppure STRINGS.', punti: [
+      'È il movimento lento intero: la pioggia vista da dentro, vicino al fuoco.', 'La melodia si muove tanto: segui i cambi di posizione, due battute alla volta.', 'La sinistra suona solo due note lunghe per battuta.'] },
+    { brano: 'serenata', gruppo: 'mozart', passo: 'Il più facile', livello: 7, fig: 'mani', timbro: 'Sul piano: pulsante STRINGS.', punti: [
+      'All’inizio le due mani suonano le stesse note, a un’ottava di distanza.', 'Il tasto nero è il Fa♯.', 'Rispetta le pause: sono loro a rendere il tema così deciso.'] },
+    { brano: 'facile', gruppo: 'mozart', passo: 'Note originali', livello: 12, fig: 'mani', punti: [
+      'Mozart la scrisse “per principianti”: le prime quattro battute sono alla tua portata, le scale arrivano dopo.', 'La sinistra fa sempre basso, alto, mezzo, alto: 5, 1, 3, 1. Tienila piano.', 'Le scale salgono e scendono con il pollice che passa sotto, come nella settimana 11.'] },
+    { brano: 'turca', gruppo: 'mozart', passo: 'Note originali', livello: 12, fig: 'mani', punti: [
+      'I gruppetti di quattro note scendono sempre 4, 3, 2, 1.', 'La sinistra fa “um-pa-pa-pa”: basso leggero e accordi corti.', 'Impara prima le battute 1-8, poi il resto. Le notine di abbellimento qui non ci sono.'] },
+    { brano: 'sogno', gruppo: 'liszt', passo: 'Si parte da qui', livello: 9, fig: 'mani', punti: [
+      'La melodia sta quasi tutta su poche note vicine: deve cantare, più forte dell’accompagnamento.', 'La sinistra apre l’accordo in tre note, sempre 5 poi verso il pollice.', 'Tieni il pedale e cambialo a ogni battuta.'] }
   ].map((c, i) => {
     const br = B[c.brano];
     return Object.assign(c, { id: 'c' + (i + 1), canzone: true, t: br.titolo, tipo: 'ritmo', nomeBrano: c.brano, brano: br, punti: [...c.punti, c.timbro || 'Sul piano: pulsante PIANO.'] });
   });
 
-  const GRUPPI = [{ id: 'elisa', t: 'Per Elisa, intera', autore: 'Ludwig van Beethoven, 1810', sotto: 'Prima le parti, poi tutto il brano. Sono sempre aperte.', lezioni: CANZONI.filter(c => c.gruppo === 'elisa') }];
+  const GRUPPI = [{ id: 'elisa', t: 'Per Elisa, intera', autore: 'Ludwig van Beethoven, 1810', sotto: 'Prima le parti, poi tutto il brano', quando: 'Dopo il percorso, a parti', intera: true },
+    { id: 'stagioni', t: 'Le quattro stagioni', autore: 'Antonio Vivaldi, 1725', quando: 'Dalla settimana 6', sotto: 'I temi più famosi, ridotti per te da violini e archi. Fonte: spartiti Mutopia 301, 336, 350 e 351 (CC BY-SA)' },
+    { id: 'mozart', t: 'Mozart', autore: 'Serenata, Sonata facile, Marcia turca', quando: 'Dalla settimana 7', sotto: 'Tre inizi celebri, dal più facile al più difficile' },
+    { id: 'liszt', t: 'Sogno d’amore', autore: 'Franz Liszt, 1850', quando: 'Dalla settimana 9', sotto: 'Prima il tema facile, poi l’originale completo, che è da concertisti' }];
+  GRUPPI.forEach(g => { g.lezioni = CANZONI.filter(c => c.gruppo === g.id); });
 
   const API = { NOMI, nome, nero, midi, leggiBattuta, eventi, durata, BRANI: B, RISCALDAMENTI: R, SETTIMANE: S, LEZIONI, CANZONI, GRUPPI };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.Dati = API;
